@@ -1,0 +1,218 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Sardi Saathi Backend
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 45
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref SardiSaathiTable
+        ALERT_TOPIC_ARN: !Ref AlertTopic
+        MODEL_PROVIDER: bedrock
+        BEDROCK_MODEL_ID: apac.amazon.nova-lite-v1:0
+
+Resources:
+  ApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,x-household-id'"
+        AllowOrigin: "'*'"
+
+  SardiSaathiTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+
+  DashboardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: dashboard.getDashboard
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref SardiSaathiTable
+      Events:
+        GetDashboard:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /dashboard
+            Method: get
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/dashboard.ts
+
+  ReplayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: ingest.runReplay
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource:
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+                - "arn:aws:bedrock:*::foundation-model/amazon.nova-*"
+      Events:
+        RunReplay:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /replay
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/ingest.ts
+
+  CheckInFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: checkin.handleCheckIn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource:
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+                - "arn:aws:bedrock:*::foundation-model/amazon.nova-*"
+      Events:
+        PostCheckIn:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /checkin
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/checkin.ts
+
+  AckAlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: alerts.ackAlert
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+      Events:
+        AckAlert:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /alerts/{id}/ack
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/alerts.ts
+
+  EscalateAlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: alerts.escalateAlert
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+      Events:
+        EscalateAlert:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /alerts/{id}/escalate
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/alerts.ts
+
+  AdminConfigFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: alerts.updateAdminConfig
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+      Events:
+        UpdateAdminConfig:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /admin/config
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/alerts.ts
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for NEXT_PUBLIC_API_URL in Vercel
+    Value: !Sub "https://${ApiGateway}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  TableName:
+    Value: !Ref SardiSaathiTable
+  AlertTopicArn:
+    Value: !Ref AlertTopic
