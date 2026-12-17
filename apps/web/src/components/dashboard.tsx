@@ -134,23 +134,6 @@ export function Dashboard() {
                     <EmptyPlan onLoad={() => handleReplay("bad-day")} pending={replaying !== null} />
                   )}
                   {snapshot && snapshot.hourly.length > 0 && <HourlyStrip snapshot={snapshot} plan={plan} />}
-
-                  {members.length > 0 && (
-                    <section aria-labelledby="family-title" className="flex flex-col gap-3">
-                      <h2 id="family-title" className="flex items-center gap-2 font-serif text-lg font-semibold">
-                        <Users className="size-5 text-primary" aria-hidden="true" /> Family plans
-                      </h2>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {members.map((m) => (
-                          <MemberCard
-                            key={m.personId}
-                            member={m}
-                            plan={plan?.memberPlans.find((p) => p.personId === m.personId)}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  )}
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-5">
@@ -161,6 +144,25 @@ export function Dashboard() {
                   />
                   <AlertFeed alerts={alerts} members={members} onAction={handleAlertAction} />
                 </div>
+
+                {members.length > 0 && (
+                  <div className="min-w-0 lg:col-span-3">
+                    <section aria-labelledby="family-title" className="flex flex-col gap-3">
+                      <h2 id="family-title" className="flex items-center gap-2 font-serif text-lg font-semibold">
+                        <Users className="size-5 text-primary" aria-hidden="true" /> Family plans
+                      </h2>
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {members.map((m) => (
+                          <MemberCard
+                            key={m.personId}
+                            member={m}
+                            plan={plan?.memberPlans.find((p) => p.personId === m.personId)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  </div>
+                )}
 
                 <div className="min-w-0 lg:col-span-3">
                   <AuditAdminPanel audit={audit} config={config} onConfigChange={handleConfig} />

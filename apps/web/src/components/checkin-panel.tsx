@@ -34,15 +34,21 @@ export function CheckInPanel({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signal, setSignal] = useState<CheckInSignal | null>(null);
+  const [submittedContext, setSubmittedContext] = useState<string | null>(null);
+
+  const currentContext = JSON.stringify({ personId, language, text: text.trim() });
+  const alreadySubmitted = submittedContext === currentContext;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim() || pending || alreadySubmitted) return;
     setPending(true);
     setError(null);
     try {
-      const result = await onSubmit({ personId: personId || undefined, text: text.trim(), language });
+      const submittedText = text.trim();
+      const result = await onSubmit({ personId: personId || undefined, text: submittedText, language });
       setSignal(result);
+      setSubmittedContext(JSON.stringify({ personId, language, text: submittedText }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Check-in failed");
     } finally {
@@ -122,9 +128,15 @@ export function CheckInPanel({
           />
         </div>
 
-        <Button type="submit" disabled={pending || !text.trim()}>
-          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
-          Send check-in
+        <Button type="submit" disabled={pending || !text.trim() || alreadySubmitted}>
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : alreadySubmitted ? (
+            <Send className="size-4" aria-hidden="true" />
+          ) : (
+            <Send className="size-4" aria-hidden="true" />
+          )}
+          {pending ? "Sending…" : alreadySubmitted ? "Check-in sent" : "Send check-in"}
         </Button>
 
         {error && (
