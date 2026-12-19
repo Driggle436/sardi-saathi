@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Changes
+
+Implementation and UI changes are tracked in [CHANGES.md](./CHANGES.md). Add a dated entry after every code or configuration change.
+
 ## Getting Started
 
 First, run the development server:

@@ -10,8 +10,16 @@ type MemberPlan = HouseholdPlan["memberPlans"][number];
 
 const MODES: StyleMode[] = ["casual", "formal", "active"];
 
-export function MemberCard({ member, plan }: { member: PersonProfile; plan?: MemberPlan }) {
-  const [mode, setMode] = useState<StyleMode>("casual");
+export function MemberCard({
+  member,
+  plan,
+  defaultStyle,
+}: {
+  member: PersonProfile;
+  plan?: MemberPlan;
+  defaultStyle?: StyleMode;
+}) {
+  const [mode, setMode] = useState<StyleMode>(defaultStyle ?? "casual");
   const layer = plan?.layers[mode];
   const tabBase = `layers-${member.personId}`;
 

@@ -13,10 +13,20 @@ export interface PersonProfile {
   preferredLanguage: Language;
 }
 
+export interface MemberPreferences {
+  language: 'english' | 'hindi' | 'hinglish';
+  sensitivity: 'normal' | 'high';
+  clothingStyle: StyleMode;
+}
+
+export interface Member extends PersonProfile {
+  preferences?: MemberPreferences;
+}
+
 export interface Household {
   householdId: string;
   city: string;
-  members: PersonProfile[];
+  members: Member[];
   contacts: {
     parentEmail: string;
     backupEmail: string;
