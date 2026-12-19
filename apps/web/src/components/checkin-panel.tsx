@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { HelpCircle, Loader2, MessageCircleHeart, Send, Sparkles } from "lucide-react";
-import type { CheckInSignal, Language, PersonProfile } from "@shared/types";
+import type { CheckInSignal, Language, Member } from "@shared/types";
 import type { CheckInRequest } from "@/lib/api";
 import { severityStyles } from "@/lib/format";
 import { Badge, Button, Card, CardHeader, cn } from "./ui";
@@ -21,28 +21,41 @@ const fieldClass =
 export function CheckInPanel({
   members,
   onSubmit,
+  defaultPersonId,
+  defaultLanguage,
 }: {
-  members: PersonProfile[];
+  members: Member[];
   onSubmit: (body: CheckInRequest) => Promise<CheckInSignal>;
+  defaultPersonId?: string;
+  defaultLanguage?: Language;
 }) {
   const defaultMember =
-    members.find((m) => m.personId === "elder-1") ?? members.find((m) => m.role === "elder") ?? members[0];
+    members.find((m) => m.personId === defaultPersonId) ??
+    members.find((m) => m.personId === "elder-1") ??
+    members.find((m) => m.role === "elder") ??
+    members[0];
 
   const [personId, setPersonId] = useState(defaultMember?.personId ?? "");
-  const [language, setLanguage] = useState<Language>(defaultMember?.preferredLanguage ?? "hinglish");
+  const [language, setLanguage] = useState<Language>(defaultLanguage ?? memberLanguage(defaultMember) ?? "hinglish");
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signal, setSignal] = useState<CheckInSignal | null>(null);
+  const [submittedContext, setSubmittedContext] = useState<string | null>(null);
+
+  const currentContext = JSON.stringify({ personId, language, text: text.trim() });
+  const alreadySubmitted = submittedContext === currentContext;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim() || pending || alreadySubmitted) return;
     setPending(true);
     setError(null);
     try {
-      const result = await onSubmit({ personId: personId || undefined, text: text.trim(), language });
+      const submittedText = text.trim();
+      const result = await onSubmit({ personId: personId || undefined, text: submittedText, language });
       setSignal(result);
+      setSubmittedContext(JSON.stringify({ personId, language, text: submittedText }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Check-in failed");
     } finally {
@@ -67,7 +80,7 @@ export function CheckInPanel({
               onChange={(e) => {
                 const next = e.target.value;
                 setPersonId(next);
-                const preferred = members.find((m) => m.personId === next)?.preferredLanguage;
+                const preferred = memberLanguage(members.find((m) => m.personId === next));
                 if (preferred) setLanguage(preferred);
               }}
               className={fieldClass}
@@ -122,9 +135,15 @@ export function CheckInPanel({
           />
         </div>
 
-        <Button type="submit" disabled={pending || !text.trim()}>
-          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
-          Send check-in
+        <Button type="submit" disabled={pending || !text.trim() || alreadySubmitted}>
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : alreadySubmitted ? (
+            <Send className="size-4" aria-hidden="true" />
+          ) : (
+            <Send className="size-4" aria-hidden="true" />
+          )}
+          {pending ? "Sending…" : alreadySubmitted ? "Check-in sent" : "Send check-in"}
         </Button>
 
         {error && (
@@ -137,6 +156,14 @@ export function CheckInPanel({
       </form>
     </Card>
   );
+}
+
+function memberLanguage(member: Member | undefined): Language | undefined {
+  const preferences = member?.preferences;
+  if (preferences?.language === "english") return "en";
+  if (preferences?.language === "hindi") return "hi";
+  if (preferences?.language === "hinglish") return "hinglish";
+  return member?.preferredLanguage;
 }
 
 function SignalResult({ signal }: { signal: CheckInSignal }) {

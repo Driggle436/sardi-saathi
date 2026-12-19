@@ -6,6 +6,7 @@ import { runCoordinator } from '../agents/coordinator';
 import {
   appendAudit,
   getDemoConfig,
+  getHousehold,
   getLatestPlan,
   putAlert,
   putHousehold,
@@ -60,11 +61,14 @@ export const runReplay: APIGatewayProxyHandler = async (event) => {
     }
 
     const { data, replanReason } = loadReplayScenario(scenario, householdId);
-    const [config, prevPlan] = await Promise.all([
+    const [config, prevPlan, existingHousehold] = await Promise.all([
       getDemoConfig(householdId),
-      getLatestPlan(householdId)
+      getLatestPlan(householdId),
+      getHousehold(householdId)
     ]);
 
+    if (existingHousehold) data.household = { ...data.household, ...existingHousehold, householdId };
+    data.snapshot.householdId = householdId;
     await Promise.all([putHousehold(data.household), putSnapshot(data.snapshot)]);
     await appendAudit(
       householdId,

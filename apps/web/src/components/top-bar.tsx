@@ -1,16 +1,20 @@
 import { Clock, MapPin, RefreshCw, ShieldAlert, Snowflake } from "lucide-react";
-import type { EnvironmentSnapshot, Household, HouseholdPlan } from "@shared/types";
+import type { EnvironmentSnapshot, Household, HouseholdPlan, Member } from "@shared/types";
 import { Badge, cn } from "./ui";
 
 export function TopBar({
   household,
   snapshot,
+  activeMember,
   onRefresh,
+  onSwitchFamily,
   refreshing,
 }: {
   household: Household | null;
   snapshot: EnvironmentSnapshot | null;
+  activeMember: Member | null;
   onRefresh: () => void;
+  onSwitchFamily: () => void;
   refreshing: boolean;
 }) {
   const source = snapshot?.source;
@@ -27,6 +31,9 @@ export function TopBar({
               <MapPin className="size-3" aria-hidden="true" />
               {household ? `${household.city} · ${household.householdId}` : "Winter wellness companion"}
             </p>
+            {activeMember && (
+              <p className="text-xs font-semibold text-foreground">Member: {activeMember.name}</p>
+            )}
           </div>
         </div>
 
@@ -50,6 +57,13 @@ export function TopBar({
               <span className="hidden sm:inline">· {snapshot.provider}</span>
             </span>
           )}
+          <button
+            type="button"
+            onClick={onSwitchFamily}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold hover:bg-muted sm:text-sm"
+          >
+            Switch Family / Member
+          </button>
           <button
             type="button"
             onClick={onRefresh}

@@ -21,19 +21,25 @@ const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
 });
 
 const pk = (householdId: string) => `HOUSEHOLD#${householdId}`;
+const householdPk = (householdId: string) => `HH#${householdId}`;
 
 export async function getHousehold(householdId: string): Promise<Household | null> {
   const res = await ddb.send(
+    new GetCommand({ TableName: TABLE_NAME, Key: { PK: householdPk(householdId), SK: 'PROFILE' } })
+  );
+  if (res.Item?.data) return res.Item.data as Household;
+
+  const legacy = await ddb.send(
     new GetCommand({ TableName: TABLE_NAME, Key: { PK: pk(householdId), SK: 'PROFILE' } })
   );
-  return (res.Item?.data as Household) ?? null;
+  return (legacy.Item?.data as Household) ?? null;
 }
 
 export async function putHousehold(household: Household): Promise<void> {
   await ddb.send(
     new PutCommand({
       TableName: TABLE_NAME,
-      Item: { PK: pk(household.householdId), SK: 'PROFILE', data: household }
+      Item: { PK: householdPk(household.householdId), SK: 'PROFILE', data: household }
     })
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { AlertTriangle, Loader2, Users } from "lucide-react";
-import type { DashboardResponse, DemoConfig } from "@shared/types";
+import type { DashboardResponse, DemoConfig, Household } from "@shared/types";
 import { API_URL, api, type CheckInRequest, type Scenario } from "@/lib/api";
 import { mergeAlerts } from "@/lib/format";
 import { TopBar, SafeModeBanner } from "./top-bar";
@@ -25,18 +25,44 @@ const EMPTY: DashboardResponse = {
   config: { failLlm: false, failDelivery: false },
 };
 
-export function Dashboard() {
+export function Dashboard({
+  activeHousehold,
+  activePersonId,
+  onSwitchFamily,
+}: {
+  activeHousehold: Household | null;
+  activePersonId: string | null;
+  onSwitchFamily: () => void;
+}) {
   const { data, error, isLoading, isValidating, mutate } = useSWR<DashboardResponse>(
-    API_URL ? "dashboard" : null,
+    API_URL && activeHousehold ? ["dashboard", activeHousehold.householdId] : null,
     api.getDashboard,
     { revalidateOnFocus: false },
   );
   const [replaying, setReplaying] = useState<Scenario | null>(null);
   const [replayError, setReplayError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (activeHousehold) void mutate();
+  }, [activeHousehold, mutate]);
+
   const state = data ?? EMPTY;
-  const { household, snapshot, plan, alerts, audit, config } = state;
+  const household = data?.household ?? activeHousehold;
+  const { snapshot, plan, alerts, audit, config } = state;
   const members = household?.members ?? [];
+  const activeMember =
+    members.find((member) => member.personId === activePersonId) ??
+    members.find((member) => member.role === "elder") ??
+    members[0] ??
+    null;
+  const checkInLanguage =
+    activeMember?.preferences?.language === "hindi"
+      ? "hi"
+      : activeMember?.preferences?.language === "hinglish"
+        ? "hinglish"
+        : activeMember?.preferences?.language === "english"
+          ? "en"
+          : activeMember?.preferredLanguage;
 
   async function handleReplay(scenario: Scenario) {
     setReplaying(scenario);
@@ -88,7 +114,14 @@ export function Dashboard() {
 
   return (
     <>
-      <TopBar household={household} snapshot={snapshot} onRefresh={() => mutate()} refreshing={isValidating} />
+      <TopBar
+        household={household}
+        snapshot={snapshot}
+        activeMember={activeMember}
+        onRefresh={() => void mutate()}
+        onSwitchFamily={onSwitchFamily}
+        refreshing={isValidating}
+      />
       {plan && <SafeModeBanner plan={plan} />}
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -134,33 +167,38 @@ export function Dashboard() {
                     <EmptyPlan onLoad={() => handleReplay("bad-day")} pending={replaying !== null} />
                   )}
                   {snapshot && snapshot.hourly.length > 0 && <HourlyStrip snapshot={snapshot} plan={plan} />}
+                </div>
 
-                  {members.length > 0 && (
+                <div className="flex min-w-0 flex-col gap-5">
+                  <CheckInPanel
+                    key={`${household?.householdId ?? "none"}:${activeMember?.personId ?? "none"}:${checkInLanguage ?? "default"}`}
+                    members={members}
+                    defaultPersonId={activeMember?.personId}
+                    defaultLanguage={checkInLanguage}
+                    onSubmit={handleCheckIn}
+                  />
+                  <AlertFeed alerts={alerts} members={members} onAction={handleAlertAction} />
+                </div>
+
+                {members.length > 0 && (
+                  <div className="min-w-0 lg:col-span-3">
                     <section aria-labelledby="family-title" className="flex flex-col gap-3">
                       <h2 id="family-title" className="flex items-center gap-2 font-serif text-lg font-semibold">
                         <Users className="size-5 text-primary" aria-hidden="true" /> Family plans
                       </h2>
-                      <div className="grid gap-4 md:grid-cols-2">
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {members.map((m) => (
                           <MemberCard
-                            key={m.personId}
+                            key={`${m.personId}:${m.preferences?.clothingStyle ?? "casual"}`}
                             member={m}
+                            defaultStyle={m.preferences?.clothingStyle}
                             plan={plan?.memberPlans.find((p) => p.personId === m.personId)}
                           />
                         ))}
                       </div>
                     </section>
-                  )}
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-5">
-                  <CheckInPanel
-                    key={household?.householdId ?? "none"}
-                    members={members}
-                    onSubmit={handleCheckIn}
-                  />
-                  <AlertFeed alerts={alerts} members={members} onAction={handleAlertAction} />
-                </div>
+                  </div>
+                )}
 
                 <div className="min-w-0 lg:col-span-3">
                   <AuditAdminPanel audit={audit} config={config} onConfigChange={handleConfig} />

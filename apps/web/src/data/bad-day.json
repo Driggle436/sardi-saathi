@@ -1,0 +1,38 @@
+{
+  "household": {
+    "householdId": "demo-sharma-family",
+    "city": "Patna",
+    "members": [
+      { "personId": "parent-1", "name": "Rohan", "role": "parent", "age": 38, "tags": [], "preferredLanguage": "en" },
+      { "personId": "kid-1", "name": "Aarav", "role": "child", "age": 6, "tags": ["child", "asthma"], "preferredLanguage": "en" },
+      { "personId": "elder-1", "name": "Dadi (Kamla Devi)", "role": "elder", "age": 72, "tags": ["elder", "bp", "heart"], "preferredLanguage": "hi" }
+    ],
+    "contacts": { "parentEmail": "parent@example.com", "backupEmail": "backup@example.com" },
+    "availability": [{ "timeRange": "12:00-13:00", "note": "Rohan client meeting (cannot accompany Dadi)" }]
+  },
+  "snapshot": {
+    "householdId": "demo-sharma-family",
+    "timestamp": "2026-12-17T07:00:00+05:30",
+    "source": "DEMO",
+    "provider": "CPCB + IMD + Open-Meteo (Replay)",
+    "dataAgeMinutes": 15,
+    "officialWarnings": ["DENSE_FOG"],
+    "hourly": [
+      { "hour": 7, "tempC": 6, "feelsLikeC": 4, "aqi": 385, "visibilityM": 150, "windKph": 11 },
+      { "hour": 8, "tempC": 7, "feelsLikeC": 5, "aqi": 365, "visibilityM": 200, "windKph": 10 },
+      { "hour": 9, "tempC": 9, "feelsLikeC": 8, "aqi": 340, "visibilityM": 300, "windKph": 9 },
+      { "hour": 10, "tempC": 12, "feelsLikeC": 11, "aqi": 295, "visibilityM": 600, "windKph": 8 },
+      { "hour": 11, "tempC": 14, "feelsLikeC": 14, "aqi": 260, "visibilityM": 900, "windKph": 7 },
+      { "hour": 12, "tempC": 16, "feelsLikeC": 16, "aqi": 225, "visibilityM": 1200, "windKph": 7 },
+      { "hour": 13, "tempC": 18, "feelsLikeC": 18, "aqi": 195, "visibilityM": 1800, "windKph": 6 },
+      { "hour": 14, "tempC": 19, "feelsLikeC": 19, "aqi": 210, "visibilityM": 1800, "windKph": 6 },
+      { "hour": 15, "tempC": 18, "feelsLikeC": 17, "aqi": 220, "visibilityM": 1600, "windKph": 6 },
+      { "hour": 16, "tempC": 16, "feelsLikeC": 15, "aqi": 245, "visibilityM": 1400, "windKph": 5 },
+      { "hour": 17, "tempC": 14, "feelsLikeC": 13, "aqi": 285, "visibilityM": 900, "windKph": 6 },
+      { "hour": 18, "tempC": 12, "feelsLikeC": 10, "aqi": 330, "visibilityM": 600, "windKph": 7 },
+      { "hour": 19, "tempC": 11, "feelsLikeC": 9, "aqi": 360, "visibilityM": 400, "windKph": 8 },
+      { "hour": 20, "tempC": 10, "feelsLikeC": 8, "aqi": 378, "visibilityM": 300, "windKph": 8 },
+      { "hour": 21, "tempC": 9, "feelsLikeC": 7, "aqi": 390, "visibilityM": 250, "windKph": 9 }
+    ]
+  }
+}

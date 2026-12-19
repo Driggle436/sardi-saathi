@@ -7,6 +7,8 @@ import type {
   Household,
   HouseholdPlan,
   Language,
+  Member,
+  MemberPreferences,
 } from "@shared/types";
 
 export type Scenario = "good-day" | "bad-day" | "aqi-spike";
@@ -31,8 +33,27 @@ export interface CheckInResponse {
   alerts: Alert[];
 }
 
+export interface LoginHouseholdRequest {
+  householdId: string;
+  create?: boolean;
+  name?: string;
+}
+
+export interface UpdatePreferencesRequest {
+  personId: string;
+  preferences: Partial<MemberPreferences>;
+}
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 export const HOUSEHOLD_ID = process.env.NEXT_PUBLIC_HOUSEHOLD_ID || "demo-sharma-family";
+
+function getHouseholdId() {
+  if (typeof window !== "undefined") {
+    const savedHouseholdId = window.localStorage.getItem("sardi_household_id");
+    if (savedHouseholdId) return savedHouseholdId;
+  }
+  return HOUSEHOLD_ID;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -44,7 +65,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown }): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: { method?: "GET" | "POST"; body?: unknown; householdId?: string },
+): Promise<T> {
   if (!API_URL) {
     throw new ApiError("NEXT_PUBLIC_API_URL is not configured.", 0);
   }
@@ -55,7 +79,7 @@ async function request<T>(path: string, init?: { method?: "GET" | "POST"; body?:
       method: init?.method ?? "GET",
       headers: {
         "Content-Type": "application/json",
-        "x-household-id": HOUSEHOLD_ID,
+        "x-household-id": init?.householdId ?? getHouseholdId(),
       },
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
       cache: "no-store",
@@ -98,6 +122,18 @@ function parseJson(text: string): unknown {
 }
 
 export const api = {
+  loginHousehold: (payload: LoginHouseholdRequest) =>
+    request<{ household: Household }>("/household/login", {
+      method: "POST",
+      body: payload,
+      householdId: payload.householdId,
+    }),
+  updatePreferences: (payload: UpdatePreferencesRequest, householdId?: string) =>
+    request<{ member: Member; household: Household }>("/household/preferences", {
+      method: "POST",
+      body: payload,
+      householdId,
+    }),
   getDashboard: () => request<DashboardResponse>("/dashboard"),
   replay: (scenario: Scenario) =>
     request<ReplayResponse>("/replay", { method: "POST", body: { scenario } }),

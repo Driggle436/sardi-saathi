@@ -39,6 +39,54 @@ Resources:
         - AttributeName: SK
           KeyType: RANGE
 
+  LoginHouseholdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: auth.loginHousehold
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+      Events:
+        LoginHousehold:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /household/login
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/auth.ts
+
+  UpdatePreferencesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: auth.updatePreferences
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SardiSaathiTable
+      Events:
+        UpdatePreferences:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /household/preferences
+            Method: post
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        Sourcemap: true
+        EntryPoints:
+          - src/handlers/auth.ts
+
   AlertTopic:
     Type: AWS::SNS::Topic
 
