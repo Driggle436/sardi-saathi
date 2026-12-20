@@ -63,6 +63,10 @@ npm run build
 npm run start
 ```
 
+<h2 class="emoji">Demo Video</h2>
+<p><em>(https://youtu.be/73RiSikytjQ)</em></p>
+
+
 ## Deploy the AWS backend
 
 The backend is deployed separately from the web app using [AWS SAM](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html).
