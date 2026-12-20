@@ -1,4 +1,23 @@
-**Sardi Saathi** is built for **families caring for elderly relatives during cold weather, especially households that may struggle to monitor changing conditions or communicate quickly**.
-The app connects regular multilingual check-ins with each older family member's preferences, clothing needs, and daily routine. It turns environmental and family updates into personalized winter-safety plans, hourly guidance, clear household alerts, and visible actions for relatives to acknowledge or escalate. The goal is to help families notice risk earlier, coordinate a timely response, and give elderly relatives practical reassurance without adding medical complexity or replacing professional care.
-**Future update:** Sardi Saathi could optionally support wrist-worn devices for elders and children, using consent-based passive wellness and activity signals to give families a more detailed picture and help surface changes sooner. This is a future possibility, not a feature currently available.
-**Where AWS fits:** Sardi Saathi uses **AWS API Gateway** to expose the household, check-in, dashboard, and alert APIs, **AWS Lambda** to run the serverless care, coordination, and notification workflows, and **Amazon DynamoDB** to organize household, preference, plan, audit, and alert data. **Amazon SNS** publishes alerts so important updates can reach the right family members, while **Amazon Bedrock** with **Amazon Nova Lite** generates contextual, safety-focused guidance from the information available to the app. This serverless AWS architecture keeps the experience responsive and scalable while giving families a simple Next.js dashboard for staying informed and acting together.
+Sardi Saathi is built for families caring for elderly relatives during cold weather—especially households that find it difficult to track shifting conditions or coordinate quickly.
+
+**How It Helps**
+
+By pairing regular multilingual check-ins with each member's preferences, clothing needs, and daily routine, the app turns environmental and family updates into actionable care:
+
+Personalized winter-safety plans and hourly guidance tailored to each person.
+Clear household alerts with visible Acknowledge and Escalate actions so relatives can coordinate a timely response.
+Practical reassurance for elderly relatives—helping families spot risk earlier without adding medical complexity or replacing professional care.
+
+**How AWS Powers It**
+
+A serverless AWS architecture keeps the experience responsive and scalable behind a clean Next.js dashboard:
+
+- AWS API Gateway exposes the household, check-in, dashboard, and alert APIs.
+- AWS Lambda runs the care, coordination, and notification workflows.
+- Amazon DynamoDB stores household profiles, preferences, plans, audit logs, and alerts.
+- Amazon SNS publishes alerts so critical updates reach the right family members.
+- Amazon Bedrock (Nova Lite) generates contextual, safety-focused guidance from live check-in and environmental data.
+
+**Future Direction**
+
+In a future update, Sardi Saathi could optionally integrate with wrist-worn devices for elders and children—using consent-based passive wellness and activity signals to surface changes even sooner.
