@@ -125,6 +125,15 @@ export function Dashboard({
       {plan && <SafeModeBanner plan={plan} />}
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+        <aside
+          aria-label="Safety information"
+          className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground"
+        >
+          <span className="font-semibold text-foreground">Safety note:</span>{" "}
+          This app offers general winter-safety guidance, not medical advice or emergency care. For urgent symptoms,
+          contact local emergency services or a healthcare professional.
+        </aside>
+
         {!API_URL ? (
           <ConfigNotice />
         ) : (

@@ -2,6 +2,11 @@
 
 This log records implementation and UI changes made to the web app. Add an entry after every code or configuration change.
 
+## 2026-12-20
+
+### Dashboard safety note
+- Added a concise medical and emergency-care disclaimer near the top of the dashboard.
+
 ## 2026-12-17
 
 ### Local demo API
